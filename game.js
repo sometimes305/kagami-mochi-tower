@@ -12,11 +12,14 @@
   const crownDelayMs = 900;
   const crownReleaseMs = 75;
   const crownLandingMs = 565;
+  const reducedCrownLandingMs = 170;
   const resultPauseMs = 820;
   const crownWidth = 50;
   const bestKey = "kagami-tower-final-best-v1";
   const soundKey = "kagami-tower-sound-v1";
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const desktopReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce) and (min-width: 721px) and (hover: hover) and (pointer: fine)"
+  );
 
   const ui = {};
   for (const id of ["safe-area", "game-shell", "board", "game-canvas", "seconds", "height", "play-area",
@@ -211,7 +214,7 @@
       landed: false,
       newBest: count > best,
       focusRetry: ui["play-area"] === document.activeElement,
-      motion: !reducedMotion.matches
+      motion: !desktopReducedMotion.matches
     };
     if (ending.newBest) {
       best = count;
@@ -362,11 +365,13 @@
 
   function tick(time) {
     update(time);
-    const step = Math.min(Math.max(0, time - previousFrameAt), 34);
+    const elapsed = Math.max(0, time - previousFrameAt);
+    const cameraStep = Math.min(elapsed, 34);
     if (phase === "playing") {
-      moveCamera(playCameraTarget(), step);
+      moveCamera(playCameraTarget(), cameraStep);
     } else if (phase === "finishing") {
-      updateEnding(step);
+      // Keep the pauses on a millisecond clock without skipping them after a suspended frame.
+      updateEnding(Math.min(elapsed, 100), cameraStep);
     }
     previousFrameAt = time;
     render(time);
@@ -391,7 +396,7 @@
     camera += Math.sign(delta) * Math.min(eased, limit);
   }
 
-  function updateEnding(step) {
+  function updateEnding(step, cameraStep) {
     ending.elapsed += step;
     if (ending.crownAge === null) {
       const crownY = boardOriginY() - ending.crown.bottom * view.scale;
@@ -400,7 +405,7 @@
       if (crownY < high || crownY > low) {
         const screenTarget = crownY < high ? view.height * 0.25 : view.height * 0.80;
         const worldTarget = ending.crown.bottom + (screenTarget - view.baseY) / view.scale;
-        moveCamera(Math.max(0, worldTarget), step);
+        moveCamera(Math.max(0, worldTarget), cameraStep);
         return;
       }
       if (ending.elapsed < crownDelayMs) return;
@@ -411,7 +416,7 @@
       ending.crownAge += step;
     }
     const age = ending.crownAge;
-    const landAt = ending.motion ? crownLandingMs : 170;
+    const landAt = ending.motion ? crownLandingMs : reducedCrownLandingMs;
     if (!ending.landed && age >= landAt) {
       ending.landed = true;
       playSound("place");
@@ -462,7 +467,7 @@
   }
 
   function drawImpact(time) {
-    if (!impact || reducedMotion.matches) return;
+    if (!impact || desktopReducedMotion.matches) return;
     const progress = (time - impact.start) / 370;
     if (progress >= 1) return;
     const worldY = boardOriginY() - impact.y * view.scale;
@@ -493,7 +498,7 @@
     if (age === null) return;
     if (!motion) {
       context.save();
-      context.globalAlpha = Math.min(1, age / 170);
+      context.globalAlpha = Math.min(1, age / reducedCrownLandingMs);
       drawSprite(sprites.orange, crown.x, crown.bottom, crownWidth);
       context.restore();
       return;
