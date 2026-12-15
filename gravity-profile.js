@@ -102,7 +102,7 @@
   function reportScore(score) {
     if (!isEmbedded || !Number.isSafeInteger(score) || score < 0) return;
     try {
-      window.parent.postMessage({ action: "report_score", score }, "*");
+      window.parent.postMessage({ type: "gameOver", score }, "*");
     } catch { /* Score delivery must not interrupt the result. */ }
   }
 
