@@ -22,6 +22,8 @@ python -m http.server 8000 --bind 127.0.0.1
 
 GRAVITY内では `AgentSDK.user.getMyUserInfo()` からプレイヤーを取得します。旧ローダーではプロフィール取得用の `postMessage` を使います。上端の除外量はGRAVITY内で既定74px、通常のブラウザー内では0pxです。ローダーから変更する場合は起動前に `window.KAGAMI_LAYOUT_CONFIG.hostTopInsetPx` を指定するか、ルート要素に CSS の `--host-top-inset` を指定します。端末の上端の安全領域とは大きい方を使用します。
 
+GRAVITYのゲームフレームでは、残り時間が0秒になったときに、確定した段数を親フレームへ `report_score` で1回送ります。
+
 イラストは本作向けにImageGenで制作しました。同梱の題字フォント Yuji Boku は SIL Open Font License です。[ライセンス](assets/title-OFL.txt)
 
 餅とミカンの着地には同じ音を使っています。EZduzziteh の CC0 素材を切り出し、立ち上がりと響きを調整しました。[着地の音素材](https://opengameart.org/content/squish-sounds-effects)

@@ -226,6 +226,7 @@
     clearFeedback();
     ui.height.textContent = count;
     ui.announcement.textContent = "ゲーム終了。";
+    window.KagamiGravity.reportScore(count);
     playSound("finish");
     next = null;
     shot = null;

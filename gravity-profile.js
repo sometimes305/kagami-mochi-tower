@@ -99,5 +99,12 @@
     target.replaceChildren(fallback);
   }
 
-  window.KagamiGravity = { getProfile, renderAvatar };
+  function reportScore(score) {
+    if (!isEmbedded || !Number.isSafeInteger(score) || score < 0) return;
+    try {
+      window.parent.postMessage({ action: "report_score", score }, "*");
+    } catch { /* Score delivery must not interrupt the result. */ }
+  }
+
+  window.KagamiGravity = { getProfile, renderAvatar, reportScore };
 })();
