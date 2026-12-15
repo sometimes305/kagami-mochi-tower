@@ -226,7 +226,6 @@
     clearFeedback();
     ui.height.textContent = count;
     ui.announcement.textContent = "ゲーム終了。";
-    window.KagamiGravity.reportScore(count);
     playSound("finish");
     next = null;
     shot = null;
@@ -242,6 +241,7 @@
     setPhase("result");
     if (ending.focusRetry && document.activeElement === document.body) ui.retry.focus({ preventScroll: true });
     ui.announcement.textContent = `今回の記録は${count}段。${ui["result-best"].textContent}`;
+    window.KagamiGravity.reportScore(count);
   }
 
   function landingSurface() {
