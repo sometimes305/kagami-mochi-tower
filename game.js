@@ -2,6 +2,7 @@
   "use strict";
 
   const durationMs = 30_000;
+  const pointsPerLayer = 1_000;
   const worldWidth = 360;
   const center = worldWidth / 2;
   const baseWidth = 180;
@@ -17,20 +18,21 @@
   const crownWidth = 50;
   const bestKey = "kagami-tower-final-best-v1";
   const soundKey = "kagami-tower-sound-v1";
+  const pointFormat = new Intl.NumberFormat("ja-JP");
   const desktopReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce) and (min-width: 721px) and (hover: hover) and (pointer: fine)"
   );
 
   const ui = {};
   for (const id of ["safe-area", "game-shell", "board", "game-canvas", "seconds", "height", "play-area",
-    "start", "start-button", "retry", "sound", "instruction", "result", "result-score", "result-best", "feedback",
+    "start", "start-button", "retry", "sound", "instruction", "result", "result-score", "result-height", "result-best", "feedback",
     "announcement", "player", "avatar", "player-name"]) {
     ui[id] = document.getElementById(id);
   }
   const context = ui["game-canvas"].getContext("2d");
   const sprites = {};
   const view = { width: 0, height: 0, scale: 1, baseY: 0 };
-  let best = Math.max(0, Number.parseInt(readStorage(bestKey), 10) || 0);
+  let bestHeight = Math.max(0, Number.parseInt(readStorage(bestKey), 10) || 0);
   let soundEnabled = readStorage(soundKey) !== "off";
   let audioContext;
   let soundBus;
@@ -212,13 +214,13 @@
       crownAge: null,
       travel: 0,
       landed: false,
-      newBest: count > best,
+      newBest: count > bestHeight,
       focusRetry: ui["play-area"] === document.activeElement,
       motion: !desktopReducedMotion.matches
     };
     if (ending.newBest) {
-      best = count;
-      writeStorage(bestKey, best);
+      bestHeight = count;
+      writeStorage(bestKey, bestHeight);
     }
     setPhase("finishing");
     window.clearTimeout(deadlineTimer);
@@ -236,12 +238,15 @@
 
   function showResult() {
     const count = ending.tower.length;
-    ui["result-score"].textContent = count;
-    ui["result-best"].textContent = ending.newBest ? "自己ベスト更新！" : `自己ベスト ${best} 段`;
+    const score = count * pointsPerLayer;
+    const formattedScore = pointFormat.format(score);
+    ui["result-score"].textContent = formattedScore;
+    ui["result-height"].textContent = `${count}段`;
+    ui["result-best"].textContent = ending.newBest ? "自己ベスト更新！" : `自己ベスト ${pointFormat.format(bestHeight * pointsPerLayer)}点`;
     setPhase("result");
     if (ending.focusRetry && document.activeElement === document.body) ui.retry.focus({ preventScroll: true });
-    ui.announcement.textContent = `今回の記録は${count}段。${ui["result-best"].textContent}`;
-    window.KagamiGravity.reportScore(count);
+    ui.announcement.textContent = `今回の記録は${formattedScore}点、${count}段。${ui["result-best"].textContent}`;
+    window.KagamiGravity.reportScore(score);
   }
 
   function landingSurface() {
@@ -426,8 +431,7 @@
   }
 
   function boardOriginY() {
-    const base = phase === "ready" ? Math.min(view.baseY, view.height - 113 - 75 * view.scale) : view.baseY;
-    return base + camera * view.scale;
+    return view.baseY + camera * view.scale;
   }
 
   function drawSprite(image, x, bottom, width, height = width * image.height / image.width, rotation = 0) {

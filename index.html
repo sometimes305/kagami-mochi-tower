@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#a6c7d9">
   <title>鏡餅タワー</title>
   <link rel="icon" href="assets/orange.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=a53307743730">
   <script defer src="gravity-profile.js?v=0944148d270a"></script>
   <script defer src="vendor/matter.min.js"></script>
   <script defer src="tower-physics.js"></script>
   <script defer src="assets/mochi-foley.js"></script>
   <script defer src="mochi-audio.js"></script>
-  <script defer src="game.js?v=66e192900c35"></script>
+  <script defer src="game.js?v=4a6e071b8af7"></script>
 </head>
 <body>
   <div id="app">
@@ -46,16 +46,19 @@
             <span class="player-name" id="player-name"></span>
           </div>
           <p class="feedback" id="feedback" aria-hidden="true" hidden></p>
-          <div class="start" id="start">
-            <p id="instruction">画面をタップして、30秒で餅を積もう。</p>
-            <button class="action" id="start-button" type="button" disabled aria-describedby="instruction">
+          <section class="start panel" id="start" aria-labelledby="start-title">
+            <h1 id="start-title">遊び方</h1>
+            <p id="instruction">画面をタップして、左右に動く餅を台に積もう。</p>
+            <p id="scoring-rule">30秒後、台に残った餅は<strong>1段につき1,000点</strong>。</p>
+            <button class="action" id="start-button" type="button" disabled aria-describedby="instruction scoring-rule">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8a1 1 0 0 0-1.5.9v14.6a1 1 0 0 0 1.5.9l13-7.3a1 1 0 0 0 0-1.8z"/></svg>
               ゲーム開始
             </button>
-          </div>
-          <section class="result" id="result" aria-labelledby="result-title" hidden>
+          </section>
+          <section class="result panel" id="result" aria-labelledby="result-title" hidden>
             <h2 id="result-title">今回の記録</h2>
-            <p class="result-score"><span id="result-score">0</span><span class="unit">段</span></p>
+            <p class="result-score"><span id="result-score">0</span><span class="unit">点</span></p>
+            <p class="result-height" id="result-height">0段</p>
             <p class="result-best" id="result-best"></p>
             <button class="action retry" id="retry" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 9a8 8 0 1 1-.3 5.5M5 4v5h5"/></svg>
